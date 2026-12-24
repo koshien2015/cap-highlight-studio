@@ -6,6 +6,7 @@ it("範囲をコマに直す", () => {
   const { clips, durationInFrames } = buildTimeline(projectOf());
   expect(clips).toEqual([
     {
+      kind: "scene",
       sceneId: "s1",
       clipIndex: 0,
       from: 0,
@@ -14,6 +15,7 @@ it("範囲をコマに直す", () => {
       sourceId: "v1",
     },
     {
+      kind: "scene",
       sceneId: "s1",
       clipIndex: 1,
       from: 150,

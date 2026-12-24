@@ -50,6 +50,7 @@ export const fakeClient = (initial: Project, overrides: Partial<Client> = {}): F
       return revision();
     },
     importGame: async () => ({ revision: revision(), project: client.current }),
+    draftScenario: async () => ({ revision: revision(), project: client.current }),
     browse: async () => ({ dir: "C:\\", parent: null, dirs: [], videos: [] }),
     addSource: async () => ({ revision: revision(), project: client.current }),
     relinkSource: async () => ({ revision: revision(), project: client.current }),

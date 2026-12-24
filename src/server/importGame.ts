@@ -1,4 +1,4 @@
-import type { Project } from "../core/schema";
+import type { Project, Team } from "../core/schema";
 import { fetchGame, parseGameUrl } from "../scoresheet/api";
 import { RejectedError } from "./errors";
 import type { ProjectStore } from "./projects";
@@ -14,6 +14,15 @@ export const importGame = async (
   const result = await fetchGame(gameId, fetchFn);
   if (!result.ok) throw new RejectedError(result.message);
   const { game, teams } = result;
+
+  // 毎週同じチームを扱うので、略称、色、ロゴは最後に使ったものを引き継ぐ
+  const known = async (side: "first" | "last"): Promise<Team | undefined> => {
+    const find = (p: Project) =>
+      p.game ? [p.teams.first, p.teams.last].find((t) => t.name === teams[side]) : undefined;
+    const project = await store.findOther(slug, (p) => find(p) !== undefined);
+    return project ? find(project) : undefined;
+  };
+  const knownTeams = { first: await known("first"), last: await known("last") };
 
   return store.update(slug, (project) => {
     const previous = project.game;
@@ -37,6 +46,7 @@ export const importGame = async (
       ...project.teams[side],
       name: teams[side],
       shortName: teams[side],
+      ...knownTeams[side],
     });
     return {
       ...project,

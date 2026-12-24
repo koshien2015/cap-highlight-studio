@@ -1,0 +1,69 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.row label,
+.script {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.row input,
+.row select,
+.script textarea {
+  color: var(--text);
+}
+.row input[type="color"] {
+  width: 64px;
+  height: 34px;
+  padding: 2px;
+}
+.row .wide {
+  flex: 1;
+  min-width: 240px;
+}
+.row .check {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+}
+.scenes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scene {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.scene h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 15px;
+}
+.scene small {
+  flex: 1;
+  color: var(--muted);
+  font-weight: 400;
+}
+.scene small[data-long="true"] {
+  color: var(--warn);
+}
+.script textarea {
+  width: 100%;
+  resize: vertical;
+}

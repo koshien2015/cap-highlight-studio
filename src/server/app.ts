@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { draftNews } from "./draftNews";
 import { RejectedError } from "./errors";
 import { BusyError, Exporter } from "./exporter";
 import { importGame } from "./importGame";
@@ -67,6 +68,10 @@ export const createApp = ({ store, port, fetchFn = fetch }: AppDeps): Hono => {
     return c.json(await importGame(store, c.req.param("slug"), url, fetchFn));
   });
 
+  app.post("/api/projects/:slug/scenario", async (c) =>
+    c.json(await draftNews(store, c.req.param("slug"))),
+  );
+
   const pathBody = z.object({ path: z.string().min(1) });
   app.get("/api/fs", async (c) => c.json(await browse(c.req.query("dir") ?? null)));
   app.post("/api/projects/:slug/sources", async (c) => {
@@ -85,8 +90,11 @@ export const createApp = ({ store, port, fetchFn = fetch }: AppDeps): Hono => {
   );
   app.get("/media/:slug/:variant/:id", async (c) => {
     const { slug, variant, id } = c.req.param();
-    const file = await sources.file(slug, id, variant === "proxy" ? "proxy" : "original");
-    if (!file) return c.json({ message: "動画が見つかりません" }, 404);
+    const file =
+      variant === "logo"
+        ? await sources.logo(slug, id)
+        : await sources.file(slug, id, variant === "proxy" ? "proxy" : "original");
+    if (!file) return c.json({ message: "ファイルが見つかりません" }, 404);
     const response = await serveFile(file, c.req.header("range") ?? null);
     const origin = c.req.header("origin");
     if (origin) {

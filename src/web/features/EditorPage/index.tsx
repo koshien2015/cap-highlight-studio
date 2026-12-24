@@ -8,6 +8,7 @@ import { ImportPanel } from "../ImportPanel";
 import { PitchList } from "../PitchList";
 import { PreviewPlayer } from "../PreviewPlayer";
 import { ProjectSettings } from "../ProjectSettings";
+import { ScenarioEditor } from "../ScenarioEditor";
 import { SourcePicker } from "../SourcePicker";
 import styles from "./index.module.css";
 import { useEditorPage, type Tab, type View } from "./useEditorPage";
@@ -21,6 +22,7 @@ const SAVE_TEXT: Record<SaveState, string> = {
 };
 const TABS: { id: Tab; label: string }[] = [
   { id: "setup", label: "動画と試合" },
+  { id: "scenario", label: "シナリオ" },
   { id: "edit", label: "編集" },
   { id: "settings", label: "表示の設定" },
   { id: "export", label: "書き出し" },
@@ -105,6 +107,17 @@ export const EditorPage = ({ slug, onClose }: { slug: string; onClose: () => voi
             onAdd={vm.addSource}
             onRelink={vm.relinkSource}
             onRemove={vm.removeSource}
+          />
+        </main>
+      )}
+      {vm.tab === "scenario" && (
+        <main className={styles.setup}>
+          <ScenarioEditor
+            project={project}
+            position={vm.position}
+            onUpdate={vm.update}
+            onDraft={vm.draftScenario}
+            onSelectScene={vm.selectScene}
           />
         </main>
       )}

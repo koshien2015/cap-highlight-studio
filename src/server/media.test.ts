@@ -28,7 +28,7 @@ beforeAll(async () => {
     make("fast", "fast.mp4", { frames: 60, fps: 60 }),
   ]);
 }, 60_000);
-afterAll(() => rm(dir, { recursive: true, force: true }));
+afterAll(() => rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
 describe("プレビュー用の動画", () => {
   it.each(["normal", "variable", "rotated", "japanese", "offset", "offsetMkv"])(

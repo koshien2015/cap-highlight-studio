@@ -128,3 +128,22 @@ it("使い方の間違いは、理由を出して 1 で終わる", async () => {
     expect(out).toContain(message);
   }
 });
+it("シナリオの下書きを作り、できあがりの秒数つきの読み原稿を出す", async () => {
+  const slug = await create();
+  const first = await clip("scenario", slug);
+  expect(first.code).toBe(0);
+  const { project } = await store.read(slug);
+  expect(project.news).toBeDefined();
+  expect(first.out).toContain(`見出し: ${project.news?.heading}`);
+  expect(first.out).toMatch(/\S+ カット前 原稿 約\d+秒/);
+
+  const cut = { sourceId: "v1", in: 1, out: 3 };
+  await store.update(slug, (p) => ({
+    ...p,
+    news: { ...p.news!, opening: cut, openingScript: "冒頭の原稿" },
+    scenes: p.scenes.map((s, i) => (i === 0 ? { ...s, clips: [cut] } : s)),
+  }));
+  const { out } = await clip("scenario", slug);
+  expect(out).toMatch(/冒頭 0\.0〜2\.0秒 原稿 約1秒\n {2}冒頭の原稿/);
+  expect(out).toContain(`${project.scenes[0]?.id} 2.0〜4.0秒`);
+});

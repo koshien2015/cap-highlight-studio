@@ -21,6 +21,8 @@ it("略称、色、大会名、球種の文字を変えられる", async () => {
     await userEvent.type(screen.getByLabelText(label), `${value}{Enter}`);
   };
   await type("先攻の略称", "先攻略");
+  await type("先攻のロゴ（画像の場所）", '"C:/ロゴ.png"');
+  expect(ref.project.teams.first.logo).toBe("C:/ロゴ.png");
   await type("大会名（2行目）", "決勝");
   await type("Slider", "スライダー");
   const color = screen.getByLabelText("後攻の色");

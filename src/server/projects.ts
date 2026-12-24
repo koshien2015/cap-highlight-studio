@@ -72,6 +72,16 @@ export class ProjectStore {
     return items.flat().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
+  /** 条件に合う、この編集以外で最後に変えた編集。読めないものは飛ばす */
+  async findOther(slug: string, isMatch: (project: Project) => boolean): Promise<Project | null> {
+    for (const other of await this.list()) {
+      if (other.slug === slug) continue;
+      const loaded = await this.read(other.slug).catch(() => null);
+      if (loaded && isMatch(loaded.project)) return loaded.project;
+    }
+    return null;
+  }
+
   async create(title: string): Promise<{ slug: string; revision: string; project: Project }> {
     const slug = newSlug(new Date());
     const project = createProject(title);

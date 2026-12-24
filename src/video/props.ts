@@ -14,7 +14,13 @@ export type HighlightProps = {
 export const mediaUrl = (baseUrl: string, sourceId: string, variant: HighlightProps["variant"]) =>
   `${baseUrl}/${variant}/${sourceId}`;
 
+export const logoUrl = (baseUrl: string, side: "first" | "last") => `${baseUrl}/logo/${side}`;
+
 export const selectScenes = (project: Project, sceneId?: string): Project =>
   sceneId === undefined
     ? project
-    : { ...project, scenes: project.scenes.filter((s) => s.id === sceneId) };
+    : {
+        ...project,
+        scenes: project.scenes.filter((s) => s.id === sceneId),
+        ...(project.news ? { news: { ...project.news, opening: null, closing: null } } : {}),
+      };

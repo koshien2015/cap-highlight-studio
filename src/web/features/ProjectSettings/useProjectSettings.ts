@@ -15,6 +15,13 @@ export const useProjectSettings = ({ project, onUpdate }: ProjectSettingsProps) 
   })),
   setTeam: (side: "first" | "last", patch: Partial<Team>) =>
     onUpdate((p) => ({ ...p, teams: { ...p.teams, [side]: { ...p.teams[side], ...patch } } })),
+  /** 「パスのコピー」で付く " は外す。空ならロゴなしにする */
+  setLogo: (side: "first" | "last", text: string) =>
+    onUpdate((p) => {
+      const logo = text.trim().replace(/^"(.*)"$/, "$1");
+      const team = omit(p.teams[side], "logo");
+      return { ...p, teams: { ...p.teams, [side]: logo ? { ...team, logo } : team } };
+    }),
   setEventTitle: (patch: Partial<Project["eventTitle"]>) =>
     onUpdate((p) => ({ ...p, eventTitle: { ...p.eventTitle, ...patch } })),
   setPitchType: (key: string, label: string) =>

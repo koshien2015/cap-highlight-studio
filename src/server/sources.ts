@@ -1,9 +1,9 @@
-import { access, rm } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import type { Project, Source } from "../core/schema";
 import { isSourceUsed } from "../core/scenes";
 import { RejectedError } from "./errors";
-import { createProxy, probe, verifyProxy } from "./media";
+import { createProxy, exists, isImage, probe, verifyProxy } from "./media";
 import type { ProjectStore } from "./projects";
 
 export type SourceStatus = {
@@ -11,12 +11,6 @@ export type SourceStatus = {
   progress: number;
   message: string | null;
 };
-
-const exists = (file: string) =>
-  access(file).then(
-    () => true,
-    () => false,
-  );
 
 const outputFps = ({ fps }: Pick<Source, "fps">) => (fps >= 45 ? 60 : 30);
 
@@ -103,6 +97,13 @@ export class SourceManager {
     if (!source) return null;
     const file = variant === "proxy" ? this.proxyPath(slug, id) : source.path;
     return (await exists(file)) ? file : null;
+  }
+
+  /** ロゴの画像。画像でないファイルは渡さない */
+  async logo(slug: string, side: string): Promise<string | null> {
+    if (side !== "first" && side !== "last") return null;
+    const { logo } = (await this.store.read(slug)).project.teams[side];
+    return logo && isImage(logo) && (await exists(logo)) ? logo : null;
   }
 
   private async discard(slug: string, id: string): Promise<void> {

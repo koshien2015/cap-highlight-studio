@@ -13,7 +13,18 @@ const MIME: Record<string, string> = {
   ".mkv": "video/x-matroska",
   ".webm": "video/webm",
   ".mov": "video/quicktime",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
 };
+export const exists = (file: string): Promise<boolean> =>
+  access(file).then(
+    () => true,
+    () => false,
+  );
+export const isImage = (file: string): boolean =>
+  MIME[path.extname(file).toLowerCase()]?.startsWith("image/") ?? false;
 const PROXY_HEIGHT = 540;
 /** 元とプレビュー用で、同じコマの時刻がこれ以上違えば使わない */
 const MAX_DIFF_SEC = 0.02;

@@ -31,6 +31,14 @@ export const ProjectSettings = (props: ProjectSettingsProps) => {
               onCommit={(color) => vm.setTeam(side, { color })}
             />
           </label>
+          <label>
+            {label}のロゴ（画像の場所）
+            <CommitInput
+              placeholder="なし"
+              value={teams[side].logo ?? ""}
+              onCommit={(logo) => vm.setLogo(side, logo)}
+            />
+          </label>
         </div>
       ))}
       <h2>大会名</h2>

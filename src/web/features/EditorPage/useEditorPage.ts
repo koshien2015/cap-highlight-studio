@@ -4,7 +4,7 @@ import type { Position } from "../../../core/timeline";
 import { useClient } from "../../api/ClientContext";
 import { useProjectEditor } from "../../hooks/useProjectEditor";
 
-export type Tab = "setup" | "edit" | "settings" | "export";
+export type Tab = "setup" | "scenario" | "edit" | "settings" | "export";
 export type View = "cut" | "scene" | "whole";
 
 const samePosition = (a: Position | null, b: Position) =>
@@ -91,6 +91,7 @@ export const useEditorPage = (slug: string) => {
     updateScene,
     replaceProject,
     importGame: (url: string) => runOnServer(() => client.importGame(slug, url)),
+    draftScenario: () => runOnServer(() => client.draftScenario(slug)),
     addSource: (path: string) => runOnServer(() => client.addSource(slug, path)),
     removeSource: (id: string) => runOnServer(() => client.removeSource(slug, id)),
     relinkSource: (id: string, path: string) =>

@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+  --bg: #17191c;
+  --panel: #1f2226;
+  --line: #3a3f46;
+  --hover: #2b3036;
+  --selected: #2d3a4d;
+  --text: #eceff2;
+  --muted: #a3acb8;
+  --accent: #5aa2ff;
+  --warn: #ffc15a;
+  --danger: #ff7a70;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+h1 {
+  font-size: 22px;
+}
+h2 {
+  font-size: 16px;
+  margin: 20px 0 8px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+button {
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--hover);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1a2e;
+  font-weight: 700;
+}
+button.danger {
+  color: var(--danger);
+}
+button[aria-pressed="true"],
+button[aria-selected="true"] {
+  background: var(--selected);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+[role="alert"] {
+  color: var(--danger);
+}
+kbd {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 12px;
+  color: var(--muted);
+}

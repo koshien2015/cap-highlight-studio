@@ -1,0 +1,44 @@
+.scope {
+  display: flex;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 0 0 8px;
+}
+.scope label,
+.inputs label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+}
+.label {
+  width: 84px;
+  color: var(--muted);
+}
+.inputs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+}
+.inputs input:not([type="checkbox"]),
+.inputs select {
+  flex: 1;
+  min-width: 0;
+  width: 60px;
+}
+.row small {
+  color: var(--muted);
+}
+.fixed {
+  width: 100%;
+  text-align: right;
+  color: var(--warn);
+}

@@ -1,0 +1,64 @@
+.empty {
+  padding: 16px;
+  color: var(--muted);
+}
+.list {
+  padding: 0 8px 24px;
+}
+.list h3 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 16px 8px 4px;
+}
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-radius: 6px;
+  padding-left: 8px;
+}
+.list li[data-selected="true"] {
+  background: var(--selected);
+}
+.list li > button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.order {
+  width: 22px;
+  color: var(--muted);
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mark {
+  font-size: 11px;
+  color: var(--warn);
+}
+.result {
+  font-weight: 700;
+}
+.confirm {
+  width: 100%;
+  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--warn);
+}

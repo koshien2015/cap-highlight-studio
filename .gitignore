@@ -1,0 +1,14 @@
+node_modules/
+dist/
+projects/
+coverage/
+storybook-static/
+.superpowers/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.MP4
+*.MOV
+*.lwi
+*.log

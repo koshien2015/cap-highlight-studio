@@ -1,0 +1,36 @@
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.team strong {
+  width: 160px;
+}
+.team label,
+.fields label,
+.types label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.team input,
+.fields input,
+.types input {
+  color: var(--text);
+}
+.team input[type="color"] {
+  width: 64px;
+  height: 34px;
+  padding: 2px;
+}
+.fields {
+  display: grid;
+  gap: 12px;
+}
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}

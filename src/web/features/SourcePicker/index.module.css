@@ -1,0 +1,67 @@
+.sources {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.sources li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+.sources strong {
+  word-break: break-all;
+}
+.status {
+  color: var(--muted);
+}
+.picker {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.path label {
+  width: 100%;
+}
+.path input {
+  flex: 1;
+  min-width: 0;
+}
+.dir {
+  margin: 0;
+  color: var(--muted);
+  word-break: break-all;
+}
+.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+}
+.files button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+}
+.files button:hover {
+  background: var(--hover);
+}
+.folder {
+  color: var(--muted);
+}
+.folder::after {
+  content: " /";
+}
+.video {
+  font-weight: 700;
+}

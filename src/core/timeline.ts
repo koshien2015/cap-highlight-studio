@@ -9,6 +9,7 @@ export type FrameClip = {
   durationInFrames: number;
   trimBefore: number;
   sourceId: string;
+  focus?: number;
 };
 export type Timeline = { clips: FrameClip[]; durationInFrames: number };
 
@@ -20,7 +21,17 @@ export const buildTimeline = (project: Pick<Project, "scenes" | "output" | "news
     const durationInFrames = Math.max(1, Math.round((clip.out - clip.in) * fps));
     const trimBefore = Math.round(clip.in * fps);
     const { sourceId } = clip;
-    clips.push({ kind, sceneId, clipIndex, from, durationInFrames, trimBefore, sourceId });
+    const focus = clip.focus === undefined ? {} : { focus: clip.focus };
+    clips.push({
+      kind,
+      sceneId,
+      clipIndex,
+      from,
+      durationInFrames,
+      trimBefore,
+      sourceId,
+      ...focus,
+    });
     from += durationInFrames;
   };
   const { opening, closing } = project.news ?? {};

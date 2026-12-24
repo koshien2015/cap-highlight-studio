@@ -36,8 +36,9 @@ export const fielding = (atBat: Pick<AtBat, "half">): Side =>
   batting(atBat) === "first" ? "last" : "first";
 
 /** 点が入った理由。打者の結果でなければ、バッテリーエラーとみなす */
-export const scoreLabel = ({ resultCode, before }: AtBat): string => {
-  const isLoaded = before.bases.every(Boolean);
+export const scoreLabel = ({ resultCode, before, after }: AtBat): string => {
+  // 押し出しなら満塁のまま。塁が空いていれば、その前に暴投などで走者がかえっている
+  const isLoaded = before.bases.every(Boolean) && after.bases.every(Boolean);
   switch (resultCode) {
     case 8:
       return "ホームラン";
@@ -97,8 +98,15 @@ const bandAt = (project: Project, clip: FrameClip, now: ScoreDisplay): ScoreBand
   const game = correctedGame(project);
   const atBat = game?.atBats.find((a) => a.id === scene?.atBatId);
   if (!scene || !game || !atBat) return null;
-  const { before } = atBat;
-  if (now.scoreFirst === before.score.first && now.scoreLast === before.score.last) return null;
+  // 打席の途中から見せる場面では、始まりの得点を overrides で直してある
+  const startScore = (field: "scoreFirst" | "scoreLast", score: number) =>
+    scene.overrides.findLast((o) => o.field === field && o.from.at === "start")?.value ?? score;
+  const { score } = atBat.before;
+  if (
+    now.scoreFirst === startScore("scoreFirst", score.first) &&
+    now.scoreLast === startScore("scoreLast", score.last)
+  )
+    return null;
 
   // 打席の途中の進塁で入った点を除いて、打席結果でも点が入ったか
   const lastPitch = scene.pitches.length;
@@ -107,8 +115,7 @@ const bandAt = (project: Project, clip: FrameClip, now: ScoreDisplay): ScoreBand
   const midway = scene.overrides.findLast(
     (o) => o.field === field && !(o.from.at === "result" && o.from.n === lastPitch),
   );
-  const isByResult =
-    now.statusKind === "result" && now[field] !== (midway?.value ?? before.score[team]);
+  const isByResult = now.statusKind === "result" && now[field] !== (midway?.value ?? score[team]);
   const label = isByResult ? scoreLabel(atBat) : BATTERY;
   const isWalkOff = now.statusKind === "result" && walkOff(game) === atBat;
   return {

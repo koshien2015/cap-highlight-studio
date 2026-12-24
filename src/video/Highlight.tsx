@@ -3,12 +3,14 @@ import { useMemo } from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
 import { correctedGame, displayAt } from "../core/display";
 import { newsAt } from "../core/news";
+import { isPortrait, shortsAt } from "../core/shorts";
 import { DEFAULT_PITCH_TYPE_LABELS, RESULT_LABELS } from "../core/labels";
 import type { Project } from "../core/schema";
 import { buildTimeline, type FrameClip, type Timeline } from "../core/timeline";
 import { EventTitle } from "./EventTitle";
 import { useFontsReady } from "./fonts";
 import { NewsOverlay } from "./news/NewsOverlay";
+import { panelVideoStyle, SHORTS_PANEL, ShortsOverlay } from "./news/ShortsOverlay";
 import { logoUrl, mediaUrl, selectScenes, type HighlightProps } from "./props";
 import { ScoreBox } from "./ScoreBox";
 
@@ -30,6 +32,13 @@ const News = ({ project, timeline, mediaBaseUrl, isWhole }: NewsProps) => (
     logoUrl={(side) => logoUrl(mediaBaseUrl, side)}
   />
 );
+const Shorts = ({ project, timeline, mediaBaseUrl, isWhole }: NewsProps) => (
+  <ShortsOverlay
+    project={project}
+    display={shortsAt(project, timeline, useCurrentFrame(), isWhole)}
+    logoUrl={(side) => logoUrl(mediaBaseUrl, side)}
+  />
+);
 type NewsProps = {
   project: Project;
   timeline: Timeline;
@@ -41,12 +50,16 @@ type NewsProps = {
 const newsText = ({ news, scenes }: Project): string[] =>
   news
     ? [
-        "先発位回表裏オモテウラアウト押し出し四球死球タイムリーホームランバッテリーエラーゴロフライx",
+        "先発位回表裏オモテウラアウト押し出し四球死球タイムリーホームランバッテリーエラーゴロフライx試合終了",
         news.round,
         news.heading,
         news.ranks.first,
         news.ranks.last,
-        ...scenes.flatMap((s) => [s.news?.tag?.label ?? "", s.news?.band ?? ""]),
+        ...scenes.flatMap((s) => [
+          s.news?.tag?.label ?? "",
+          s.news?.band ?? "",
+          s.news?.caption ?? "",
+        ]),
       ]
     : [];
 
@@ -68,6 +81,12 @@ export const Highlight = ({ project: whole, mediaBaseUrl, variant, sceneId }: Hi
   const project = useMemo(() => selectScenes(whole, sceneId), [whole, sceneId]);
   const timeline = useMemo(() => buildTimeline(project), [project]);
   useFontsReady(useMemo(() => textOf(project), [project]));
+  const isTall = isPortrait(project);
+  const Overlay = isTall ? Shorts : News;
+  const styleOf = (sourceId: string, focus?: number) => {
+    const source = project.sources.find((s) => s.id === sourceId);
+    return isTall && source ? panelVideoStyle(source, focus) : { width: "100%", height: "100%" };
+  };
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       {timeline.clips.map((clip) => (
@@ -76,17 +95,19 @@ export const Highlight = ({ project: whole, mediaBaseUrl, variant, sceneId }: Hi
           from={clip.from}
           durationInFrames={clip.durationInFrames}
         >
-          <Video
-            src={mediaUrl(mediaBaseUrl, clip.sourceId, variant)}
-            trimBefore={clip.trimBefore}
-            objectFit="contain"
-            style={{ width: "100%", height: "100%" }}
-          />
+          <div style={isTall ? SHORTS_PANEL : { width: "100%", height: "100%" }}>
+            <Video
+              src={mediaUrl(mediaBaseUrl, clip.sourceId, variant)}
+              trimBefore={clip.trimBefore}
+              objectFit="contain"
+              style={styleOf(clip.sourceId, clip.focus)}
+            />
+          </div>
           {!project.news && <Score project={project} clip={clip} />}
         </Sequence>
       ))}
       {project.news ? (
-        <News
+        <Overlay
           project={project}
           timeline={timeline}
           mediaBaseUrl={mediaBaseUrl}

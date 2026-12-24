@@ -4,6 +4,7 @@ import { sceneNews } from "../../../core/newsDefaults";
 import { omit } from "../../../core/omit";
 import { readingSeconds } from "../../../core/scenario";
 import type { News, Project, SceneNews } from "../../../core/schema";
+import { isPortrait, setPortrait } from "../../../core/shorts";
 import type { Position } from "../../../core/timeline";
 import { useAction } from "../../hooks/useAction";
 
@@ -47,6 +48,8 @@ export const useScenarioEditor = ({
     return {
       id: scene.id,
       news,
+      focus: scene.clips[0]?.focus ?? 0.5,
+      hasClips: scene.clips.length > 0,
       seconds,
       reading,
       isTooLong: seconds > 0 && reading > seconds,
@@ -89,6 +92,16 @@ export const useScenarioEditor = ({
       updateNews({ [end]: next });
       return true;
     },
-    stop: () => onUpdate((p) => omit(p, "news")),
+    isPortrait: isPortrait(project),
+    setPortrait: (isTall: boolean) => onUpdate((p) => setPortrait(p, isTall)),
+    setSceneFocus: (id: string, focus: number) =>
+      onUpdate((p) => ({
+        ...p,
+        scenes: p.scenes.map((s) =>
+          s.id === id ? { ...s, clips: s.clips.map((c) => ({ ...c, focus })) } : s,
+        ),
+      })),
+    /** 縦はニュースの見た目だけなので、横に戻す */
+    stop: () => onUpdate((p) => omit(setPortrait(p, false), "news")),
   };
 };

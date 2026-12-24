@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { createProject, parseProject } from "./schema";
+import { newsSettings } from "./newsDefaults";
 import { errorPaths, projectOf, withClip, withPitch, withScene } from "./testing";
 
 it("新しい編集は検証を通る", () => {
@@ -54,4 +55,16 @@ it("id の重複を拒む", () => {
 
 it("知らない schemaVersion を拒む", () => {
   expect(errorPaths({ ...createProject("x"), schemaVersion: 2 })).toContain("schemaVersion");
+});
+
+it("ニュースの冒頭と整列の範囲も確かめる", () => {
+  const p = (opening: object) => ({
+    ...projectOf(),
+    news: { ...newsSettings(), opening, closing: { sourceId: "v1", in: 0, out: 1 } },
+  });
+  expect(errorPaths(p({ sourceId: "v1", in: 1, out: 2 }))).toEqual([]);
+  expect(errorPaths(p({ sourceId: "v9", in: 2, out: 1 }))).toEqual([
+    "news.opening.sourceId",
+    "news.opening.out",
+  ]);
 });

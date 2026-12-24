@@ -1,3 +1,4 @@
+import { readingSeconds } from "./scenario";
 import type { Project } from "./schema";
 import { resultOf, sortPitches } from "./timeline";
 
@@ -9,7 +10,9 @@ export type IssueCode =
   | "result-not-shown"
   | "clip-overlap"
   | "advance-unresolved"
-  | "source-missing";
+  | "script-too-long"
+  | "source-missing"
+  | "logo-missing";
 
 export type Issue = {
   level: "error" | "warning";
@@ -18,7 +21,7 @@ export type Issue = {
   message: string;
 };
 
-/** 書き出し前の確認。動画の有無（source-missing）はサーバーが足す */
+/** 書き出し前の確認。動画とロゴのファイルの有無はサーバーが足す */
 export const findIssues = (project: Project): Issue[] => {
   if (project.scenes.length === 0)
     return [
@@ -53,6 +56,10 @@ export const findIssues = (project: Project): Issue[] => {
       return hit;
     });
     if (overlaps.some(Boolean)) add("warning", "clip-overlap", "同じ場面が2回使われています");
+
+    const length = scene.clips.reduce((sum, c) => sum + c.out - c.in, 0);
+    if (project.news && length > 0 && readingSeconds(scene.news?.script ?? "") > length)
+      add("warning", "script-too-long", "実況の原稿が、映像の長さで読み切れません");
 
     const hasRunnerFix = scene.overrides.some((o) =>
       ["bases", "scoreFirst", "scoreLast"].includes(o.field),

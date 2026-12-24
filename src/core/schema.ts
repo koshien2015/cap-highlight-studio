@@ -96,6 +96,34 @@ export const pitchSchema = z.object({
   type: z.number().int().nullable(),
 });
 
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "色は #rrggbb で指定してください");
+
+/** ニュースの1場面 */
+export const sceneNewsSchema = z.object({
+  /** 実況の原稿。動画には出ない */
+  script: z.string(),
+  /** 選手名の札 */
+  tag: z.object({ who: z.enum(["pitcher", "batter"]), label: z.string() }).nullable(),
+  /** 回、アウト、走者、得点を出す */
+  situation: z.boolean(),
+  /** 得点の帯の文字。null なら打席結果から決める */
+  band: z.string().nullable(),
+});
+
+/** あれば、ハイライトではなくニュースの見た目にする */
+export const newsSchema = z.object({
+  /** 例: 春季リーグ6週目 */
+  round: z.string(),
+  heading: z.string(),
+  ranks: z.object({ first: z.string(), last: z.string() }),
+  /** 対戦カードと、最終スコアを出す映像。なければ本編に重ねる */
+  opening: clipSchema.nullable(),
+  openingScript: z.string(),
+  closing: clipSchema.nullable(),
+  closingScript: z.string(),
+  theme: z.object({ base: color, line: color, label: color, accent: color }),
+});
+
 export const sceneSchema = z.object({
   id: z.string().regex(/^[0-9A-Za-z_-]+$/),
   atBatId: z.string(),
@@ -103,6 +131,7 @@ export const sceneSchema = z.object({
   pitches: z.array(pitchSchema),
   startCount: z.object({ ball: count.max(3), strike: count.max(2) }),
   overrides: z.array(overrideSchema),
+  news: sceneNewsSchema.optional(),
 });
 
 export const sourceSchema = z.object({
@@ -117,7 +146,9 @@ export const sourceSchema = z.object({
 export const teamSchema = z.object({
   name: z.string(),
   shortName: z.string(),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "色は #rrggbb で指定してください"),
+  color,
+  /** ロゴの画像の場所 */
+  logo: z.string().optional(),
 });
 
 const projectShape = z.object({
@@ -135,6 +166,7 @@ const projectShape = z.object({
   game: gameSchema.nullable(),
   corrections: correctionsSchema,
   scenes: z.array(sceneSchema),
+  news: newsSchema.optional(),
 });
 
 export const projectSchema = projectShape.superRefine((project, ctx) => {
@@ -153,14 +185,19 @@ export const projectSchema = projectShape.superRefine((project, ctx) => {
   reportDuplicates("sources");
   reportDuplicates("scenes");
 
+  const checkClip = (path: (string | number)[], clip: z.infer<typeof clipSchema>) => {
+    if (!sourceIds.has(clip.sourceId)) report([...path, "sourceId"], "動画が見つかりません");
+    if (clip.out <= clip.in) report([...path, "out"], "終了は開始より後にしてください");
+  };
+  for (const key of ["opening", "closing"] as const) {
+    const clip = project.news?.[key];
+    if (clip) checkClip(["news", key], clip);
+  }
+
   project.scenes.forEach((scene, i) => {
     const at = ["scenes", i];
     if (!atBatIds.has(scene.atBatId)) report([...at, "atBatId"], "打席が見つかりません");
-    scene.clips.forEach((clip, j) => {
-      if (!sourceIds.has(clip.sourceId))
-        report([...at, "clips", j, "sourceId"], "動画が見つかりません");
-      if (clip.out <= clip.in) report([...at, "clips", j, "out"], "終了は開始より後にしてください");
-    });
+    scene.clips.forEach((clip, j) => checkClip([...at, "clips", j], clip));
     scene.pitches.forEach((pitch, j) => {
       const p = [...at, "pitches", j];
       if (pitch.sourceId !== null && !sourceIds.has(pitch.sourceId))
@@ -195,6 +232,8 @@ export type Pitch = z.infer<typeof pitchSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Source = z.infer<typeof sourceSchema>;
 export type Team = z.infer<typeof teamSchema>;
+export type SceneNews = z.infer<typeof sceneNewsSchema>;
+export type News = z.infer<typeof newsSchema>;
 export type Project = z.infer<typeof projectSchema>;
 
 export type FieldError = { path: string; message: string };

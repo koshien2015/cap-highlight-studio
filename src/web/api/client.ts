@@ -26,6 +26,7 @@ export type Client = {
   readRevision(slug: string): Promise<string>;
   saveProject(slug: string, project: Project, baseRevision: string): Promise<string>;
   importGame(slug: string, url: string): Promise<Loaded>;
+  draftScenario(slug: string): Promise<Loaded>;
   browse(dir: string | null): Promise<Listing>;
   addSource(slug: string, path: string): Promise<Loaded>;
   relinkSource(slug: string, id: string, path: string): Promise<Loaded>;
@@ -62,6 +63,7 @@ export const httpClient: Client = {
     (await request<{ revision: string }>("PUT", project(slug), { project: data, baseRevision }))
       .revision,
   importGame: (slug, url) => request("POST", `${project(slug)}/import`, { url }),
+  draftScenario: (slug) => request("POST", `${project(slug)}/scenario`),
   browse: (dir) =>
     request("GET", dir === null ? "/api/fs" : `/api/fs?dir=${encodeURIComponent(dir)}`),
   addSource: (slug, path) => request("POST", `${project(slug)}/sources`, { path }),

@@ -7,6 +7,7 @@ import { findIssues, type Issue } from "../core/checks";
 import type { Project } from "../core/schema";
 import { COMPOSITION_ID, selectScenes, type HighlightProps } from "../video/props";
 import { RejectedError } from "./errors";
+import { exists, isImage } from "./media";
 import type { ProjectStore } from "./projects";
 import { timestamp } from "./timestamp";
 
@@ -135,6 +136,26 @@ export class Exporter {
         code: "source-missing",
         message: "動画のファイルが見つかりません",
       }));
+    const { news, teams } = project;
+    const isEndLost = [news?.opening, news?.closing].some((c) => c && missing.has(c.sourceId));
+    if (isEndLost)
+      lost.push({
+        level: "error",
+        sceneId: null,
+        code: "source-missing",
+        message: "冒頭か整列の動画のファイルが見つかりません",
+      });
+    if (news)
+      for (const { name, logo } of [teams.first, teams.last]) {
+        const isFound = !logo || (isImage(logo) && (await exists(logo)));
+        if (!isFound)
+          lost.push({
+            level: "error",
+            sceneId: null,
+            code: "logo-missing",
+            message: `${name}のロゴの画像（png、jpg、webp）が見つかりません`,
+          });
+      }
     return [...lost, ...findIssues(project)];
   }
 }

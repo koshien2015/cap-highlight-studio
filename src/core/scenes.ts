@@ -54,7 +54,12 @@ export const removeScene = (project: Project, atBatId: string): Project => ({
 export const isSceneEmpty = (scene: Scene): boolean =>
   scene.clips.length === 0 && scene.pitches.every((p) => p.time === null);
 
-export const isSourceUsed = (project: Pick<Project, "scenes">, sourceId: string): boolean =>
+export const isSourceUsed = (
+  project: Pick<Project, "scenes" | "news">,
+  sourceId: string,
+): boolean =>
+  project.news?.opening?.sourceId === sourceId ||
+  project.news?.closing?.sourceId === sourceId ||
   project.scenes.some(
     (s) =>
       s.clips.some((c) => c.sourceId === sourceId) ||

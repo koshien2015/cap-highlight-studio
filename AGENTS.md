@@ -4,6 +4,8 @@
 
 **試合の URL と動画からハイライトを作るとき**は、先に `.agents/skills/make-highlight/SKILL.md` を最後まで読み、その順に進める。
 
+**リーグニュースの試合リポート（対戦カード、見出し、得点の帯、実況の原稿）を作るとき**は、`.agents/skills/make-news-report/SKILL.md` を読む。
+
 ## コマンド
 
 初回だけ `npx yarn@1.22.22 install` を実行する。`yarn` が無ければ、以下の `yarn` を `npx yarn@1.22.22` に読み替える。
@@ -12,6 +14,7 @@
 |---|---|
 | `yarn clip new <試合のURL> <動画>... [--title 名前]` | 編集を作り、試合と動画を登録する。動画は試合の順に並べる |
 | `yarn clip atbats <編集>` | 打席を、結果と前後の状態つきで並べる |
+| `yarn clip scenario <編集>` | ニュースのシナリオの下書きを作り、読み原稿を並べる。書いてある内容は変えない |
 | `yarn clip sheet <編集> <動画id> --from 秒 --to 秒 --step 秒` | 時刻入りの一覧画像を作る |
 | `yarn clip strip <編集> <動画id> <秒>... --step 秒` | 指定した時刻からの連続写真を、1行に1つずつ作る |
 | `yarn validate projects/<編集>/project.json` | 編集データを確かめる |
@@ -88,6 +91,34 @@ yarn validate projects/<slug>/project.json
 ```
 
 `from` は `{"at":"start"}`、`{"at":"pitch","n":1}`、`{"at":"result","n":1}`。同じ `field` が複数あれば後のものが勝つので、時刻の順に並べる。アウト、走者、得点、カウントの `overrides` は、打席結果が出ると終わる。
+
+### ニュースの見た目にする
+
+`news` があると、ハイライトの代わりにニュースの見た目になる。`yarn clip scenario` で下書きを作ってから直す。
+
+```jsonc
+"news": {
+  "round": "春季リーグ6週目", // 対戦カードの上
+  "heading": "最終回の逆転劇", // 右上の見出し。空なら出ない
+  "ranks": { "first": "6位", "last": "2位" }, // 空なら出ない
+  "opening": { "sourceId": "v1", "in": 3, "out": 10 }, // 対戦カードを重ねる映像。null なら最初の5秒に重ねる
+  "openingScript": "実況の原稿",
+  "closing": null, // 最終スコアを重ねる映像（整列など）。null なら最後の4秒に重ねる
+  "closingScript": "実況の原稿",
+  "theme": { "base": "#0f0b50", "line": "#8c8a2a", "label": "#ffff28", "accent": "#fa0a14" }
+}
+// scenes の1つずつ
+"news": {
+  "script": "実況の原稿。動画には出ない",
+  "tag": { "who": "pitcher", "label": "先発" }, // 名前の札。pitcher か batter。出さなければ null
+  "situation": true, // 回、アウト、走者、得点を出す
+  "band": null // 得点の帯の文字。null なら打席結果から決まる
+}
+```
+
+- 得点の帯は、その場面で点が入った瞬間に出て、場面の終わりまで残る。出る時刻は、最後の球の `resultTime` か、途中の進塁の `overrides` で決まる
+- ロゴは `teams.first.logo` と `teams.last.logo` に画像の場所を書く。なければ、チームの色と頭文字になる
+- 略称、色、ロゴ、ニュースの色と `round` は、新しい編集に引き継がれる
 
 ## 開発するとき
 

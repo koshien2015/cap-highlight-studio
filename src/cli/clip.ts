@@ -4,7 +4,9 @@ import { parseArgs } from "node:util";
 import { correctedGame } from "../core/display";
 import { RESULT_LABELS } from "../core/labels";
 import type { AtBat, BaseState, Project, Source } from "../core/schema";
-import { buildTimeline } from "../core/timeline";
+import { readingSeconds } from "../core/scenario";
+import { buildTimeline, type FrameClip } from "../core/timeline";
+import { draftNews } from "../server/draftNews";
 import { RejectedError } from "../server/errors";
 import { Exporter, type ExportStatus } from "../server/exporter";
 import { importGame } from "../server/importGame";
@@ -24,6 +26,7 @@ export type ClipDeps = {
 const USAGE = `使い方: yarn clip <コマンド>
   new <試合のURL> <動画>... [--title 名前]      編集を作り、試合と動画を登録する
   atbats <編集>                                打席を並べる
+  scenario <編集>                              ニュースのシナリオの下書きを作り、読み原稿を並べる
   sheet <編集> <動画id> --from 秒 --to 秒 [--step 秒] [--columns 数] [--crop 左,上,幅,高さ]
                                                時刻入りの一覧画像を作る
   strip <編集> <動画id> <秒>... [--step 秒] [--columns 数] [--crop 左,上,幅,高さ]
@@ -31,6 +34,7 @@ const USAGE = `使い方: yarn clip <コマンド>
   export <編集>                                動画を書き出す
   check <編集>                                 最後に書き出した動画の、結果の前後を画像にする`;
 
+const CLIP_NAMES = { scene: "", opening: "冒頭", closing: "整列" };
 const SHEET_WIDTH = 1960;
 const MAX_FRAMES = 400;
 
@@ -229,7 +233,7 @@ const checkVideo = async (deps: ClipDeps, [slug = ""]: string[]) => {
     const atBat = order.get(scene?.atBatId ?? "");
     const result = atBat ? (RESULT_LABELS[atBat.resultCode ?? 0] ?? "") : "";
     print(
-      `${i + 1}行目: ${clip.sceneId} ${start.toFixed(1)}〜${(start + length).toFixed(1)}秒 ${result}`.trimEnd(),
+      `${i + 1}行目: ${CLIP_NAMES[clip.kind] || clip.sceneId} ${start.toFixed(1)}〜${(start + length).toFixed(1)}秒 ${result}`.trimEnd(),
     );
     const results = (scene?.pitches ?? [])
       .filter((p) => p.sourceId === clip.sourceId && p.resultTime !== null)
@@ -251,9 +255,33 @@ const listAtBats = async ({ store, print }: ClipDeps, [slug = ""]: string[]) => 
   for (const atBat of game.atBats) print(describeAtBat(atBat, game.players));
 };
 
+/** 下書きを作り、実況を読む順に、できあがりの動画での時刻と原稿を並べる */
+const writeScenario = async ({ store, print }: ClipDeps, [slug = ""]: string[]) => {
+  const { project } = await draftNews(store, slug);
+  const { news, scenes, output } = project;
+  if (!news) return;
+  const { clips } = buildTimeline(project);
+  const show = (name: string, script: string, isPart: (clip: FrameClip) => boolean) => {
+    const own = clips.filter(isPart);
+    const [first, last] = [own[0], own.at(-1)];
+    const time =
+      first && last
+        ? `${(first.from / output.fps).toFixed(1)}〜${((last.from + last.durationInFrames) / output.fps).toFixed(1)}秒`
+        : "カット前";
+    print(`${name} ${time} 原稿 約${Math.round(readingSeconds(script))}秒`);
+    print(`  ${script}`);
+  };
+  print(`見出し: ${news.heading}`);
+  show("冒頭", news.openingScript, (c) => c.kind === "opening");
+  for (const { id, news: caption } of scenes)
+    show(id, caption?.script ?? "", (c) => c.kind === "scene" && c.sceneId === id);
+  show("整列", news.closingScript, (c) => c.kind === "closing");
+};
+
 const COMMANDS = {
   new: createEdit,
   atbats: listAtBats,
+  scenario: writeScenario,
   sheet: overview,
   strip: strips,
   export: exportVideo,

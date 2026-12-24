@@ -1,6 +1,8 @@
-import type { Pitch, Project, Source } from "./schema";
+import type { Clip, Pitch, Project, Source } from "./schema";
 
 export type FrameClip = {
+  /** opening と closing は、ニュースの冒頭と整列の映像。sceneId は空 */
+  kind: "scene" | "opening" | "closing";
   sceneId: string;
   clipIndex: number;
   from: number;
@@ -8,27 +10,23 @@ export type FrameClip = {
   trimBefore: number;
   sourceId: string;
 };
+export type Timeline = { clips: FrameClip[]; durationInFrames: number };
 
-export const buildTimeline = (
-  project: Pick<Project, "scenes" | "output">,
-): { clips: FrameClip[]; durationInFrames: number } => {
+export const buildTimeline = (project: Pick<Project, "scenes" | "output" | "news">): Timeline => {
   const { fps } = project.output;
   const clips: FrameClip[] = [];
   let from = 0;
-  for (const scene of project.scenes) {
-    scene.clips.forEach((clip, clipIndex) => {
-      const durationInFrames = Math.max(1, Math.round((clip.out - clip.in) * fps));
-      clips.push({
-        sceneId: scene.id,
-        clipIndex,
-        from,
-        durationInFrames,
-        trimBefore: Math.round(clip.in * fps),
-        sourceId: clip.sourceId,
-      });
-      from += durationInFrames;
-    });
-  }
+  const add = (kind: FrameClip["kind"], sceneId: string, clip: Clip, clipIndex: number) => {
+    const durationInFrames = Math.max(1, Math.round((clip.out - clip.in) * fps));
+    const trimBefore = Math.round(clip.in * fps);
+    const { sourceId } = clip;
+    clips.push({ kind, sceneId, clipIndex, from, durationInFrames, trimBefore, sourceId });
+    from += durationInFrames;
+  };
+  const { opening, closing } = project.news ?? {};
+  if (opening) add("opening", "", opening, 0);
+  for (const scene of project.scenes) scene.clips.forEach((c, i) => add("scene", scene.id, c, i));
+  if (closing) add("closing", "", closing, 0);
   return { clips, durationInFrames: from };
 };
 

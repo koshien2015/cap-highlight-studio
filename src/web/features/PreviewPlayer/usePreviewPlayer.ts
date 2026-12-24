@@ -20,7 +20,7 @@ export const usePreviewPlayer = (
   const report = useCallback(
     (frame: number) => {
       const clip = clips.findLast((c) => c.from <= frame);
-      if (clip)
+      if (clip?.kind === "scene")
         onPosition(clip.sceneId, {
           sourceId: clip.sourceId,
           time: (clip.trimBefore + frame - clip.from) / fps,

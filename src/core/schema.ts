@@ -86,7 +86,13 @@ export const overrideSchema = z.discriminatedUnion("field", [
   z.object({ from: overrideFromSchema, field: z.literal("bases"), value: basesSchema }),
 ]);
 
-export const clipSchema = z.object({ sourceId: z.string(), in: seconds, out: seconds });
+export const clipSchema = z.object({
+  sourceId: z.string(),
+  in: seconds,
+  out: seconds,
+  /** 縦の動画で、映像の左右のどこを中央に映すか。0が左端、1が右端。なければ真ん中 */
+  focus: z.number().min(0).max(1).optional(),
+});
 
 export const pitchSchema = z.object({
   sourceId: z.string().nullable(),
@@ -108,6 +114,8 @@ export const sceneNewsSchema = z.object({
   situation: z.boolean(),
   /** 得点の帯の文字。null なら打席結果から決める */
   band: z.string().nullable(),
+  /** 縦の動画の画面に出す短い説明。得点の帯が出るまで出す */
+  caption: z.string().optional(),
 });
 
 /** あれば、ハイライトではなくニュースの見た目にする */
@@ -151,15 +159,16 @@ export const teamSchema = z.object({
   logo: z.string().optional(),
 });
 
+const fps = z.union([z.literal(30), z.literal(60)]);
 const projectShape = z.object({
   schemaVersion: z.literal(1),
   title: z.string(),
   eventTitle: z.object({ main: z.string(), sub: z.string() }),
-  output: z.object({
-    width: z.literal(1920),
-    height: z.literal(1080),
-    fps: z.union([z.literal(30), z.literal(60)]),
-  }),
+  output: z.union([
+    z.object({ width: z.literal(1920), height: z.literal(1080), fps }),
+    /** 縦（ショート動画）。ニュースの見た目だけで使える */
+    z.object({ width: z.literal(1080), height: z.literal(1920), fps }),
+  ]),
   teams: z.object({ first: teamSchema, last: teamSchema }),
   pitchTypeLabels: z.record(z.string(), z.string()),
   sources: z.array(sourceSchema),
@@ -172,6 +181,8 @@ const projectShape = z.object({
 export const projectSchema = projectShape.superRefine((project, ctx) => {
   const report = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: "custom", path, message });
+  if (project.output.height > project.output.width && !project.news)
+    report(["output"], "縦の動画は、ニュースの見た目（news）のときだけ使えます");
   const sourceIds = new Set(project.sources.map((s) => s.id));
   const atBatIds = new Set(project.game?.atBats.map((a) => a.id));
 

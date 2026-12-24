@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -93,4 +93,23 @@ it("ニュースの形をやめると、ハイライトに戻る", async () => {
   await userEvent.click(screen.getByRole("button", { name: "ニュースの形をやめる" }));
   expect(ref.project.news).toBeUndefined();
   expect(ref.project.scenes).toHaveLength(1);
+});
+it("縦にすると、画面に出す説明と映す位置を変えられ、横に戻せる", async () => {
+  const ref = show(news());
+  expect(screen.queryByLabelText("画面に出す説明")).toBeNull();
+  await userEvent.selectOptions(screen.getByLabelText("動画の形"), "portrait");
+  expect(ref.project.output).toMatchObject({ width: 1080, height: 1920 });
+  await type("画面に出す説明", "二死満塁");
+  expect(ref.project.scenes[0]?.news?.caption).toBe("二死満塁");
+  const item = within(screen.getByRole("listitem"));
+  fireEvent.change(item.getByLabelText("映す位置（左右）"), { target: { value: "0.7" } });
+  expect(ref.project.scenes[0]?.clips.map((c) => c.focus)).toEqual([0.7, 0.7]);
+  await userEvent.selectOptions(screen.getByLabelText("動画の形"), "landscape");
+  expect(ref.project.output).toMatchObject({ width: 1920, height: 1080 });
+});
+it("縦のままニュースの形をやめると、横に戻る", async () => {
+  const ref = show(news());
+  await userEvent.selectOptions(screen.getByLabelText("動画の形"), "portrait");
+  await userEvent.click(screen.getByRole("button", { name: "ニュースの形をやめる" }));
+  expect(ref.project.output.width).toBe(1920);
 });

@@ -94,7 +94,7 @@ it("得点の文字は、打席結果と走者から決まる", () => {
     score: { first: 0, last: 0 },
   };
   const label = (resultCode: number, before = homeRun.before) =>
-    scoreLabel(atBat({ resultCode, before }));
+    scoreLabel(atBat({ resultCode, before, after: before }));
   expect([5, 6, 7].map((c) => label(c))).toEqual(["タイムリー", "タイムリー", "タイムリー"]);
   expect([label(2, loaded), label(2), label(12, loaded), label(9), label(1)]).toEqual([
     "押し出し四球",
@@ -118,4 +118,27 @@ it("サヨナラの得点には x を付ける", () => {
 it("先発は、相手の最初の打席の投手", () => {
   const bottom = atBat({ id: "last-1-1", half: "bottom", pitcherId: 3 });
   expect(starters(gameOf([atBat(), bottom]))).toEqual({ first: "打者三", last: "投手一" });
+});
+it("満塁の四球でも、暴投で走者が動いていれば押し出しにしない", () => {
+  const walk = (bases: [boolean, boolean, boolean], first: number) =>
+    scoreLabel(
+      atBat({
+        resultCode: 2,
+        before: { outs: 2, bases: [true, true, true], score: { first: 4, last: 5 } },
+        after: { outs: 2, bases, score: { first, last: 5 } },
+      }),
+    );
+  expect(walk([true, true, true], 5)).toBe("押し出し四球");
+  expect(walk([true, false, true], 6)).toBe("バッテリーエラー");
+});
+it("場面の始まりの得点を直していれば、そこから点が入るまで帯を出さない", () => {
+  const p = news({
+    overrides: [
+      { from: { at: "start" }, field: "scoreFirst", value: 1 },
+      { from: { at: "result", n: 1 }, field: "scoreFirst", value: 2 },
+    ],
+  });
+  // 1球目の結果は 11秒 = できあがりの3秒
+  expect(at(p, 2, false).band).toBeNull();
+  expect(at(p, 3.5, false).band).toMatchObject({ label: "バッテリーエラー", first: "2" });
 });

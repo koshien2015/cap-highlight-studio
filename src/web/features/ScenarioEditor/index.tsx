@@ -18,6 +18,21 @@ const COLORS = [
   { key: "accent", label: "得点の色" },
 ] as const;
 
+type FocusInputProps = { label: string; value: number; onChange: (value: number) => void };
+const FocusInput = ({ label, value, onChange }: FocusInputProps) => (
+  <label>
+    {label}
+    <input
+      type="range"
+      min={0}
+      max={1}
+      step={0.01}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+    />
+  </label>
+);
+
 export const ScenarioEditor = (props: ScenarioEditorProps) => {
   const { project, onSelectScene } = props;
   const { news, teams, sources } = project;
@@ -80,6 +95,13 @@ export const ScenarioEditor = (props: ScenarioEditorProps) => {
                   />
                 </label>
               ))}
+              {vm.isPortrait && (
+                <FocusInput
+                  label={`${label}の映す位置（左右）`}
+                  value={clip.focus ?? 0.5}
+                  onChange={(focus) => vm.updateNews({ [key]: { ...clip, focus } })}
+                />
+              )}
               <button onClick={() => vm.updateNews({ [key]: null })}>{label}の映像を外す</button>
             </>
           ) : (
@@ -94,6 +116,16 @@ export const ScenarioEditor = (props: ScenarioEditorProps) => {
     <section className={styles.page}>
       <h2>ニュースのシナリオ</h2>
       <div className={styles.row}>
+        <label>
+          動画の形
+          <select
+            value={vm.isPortrait ? "portrait" : "landscape"}
+            onChange={(e) => vm.setPortrait(e.target.value === "portrait")}
+          >
+            <option value="landscape">横（16:9）</option>
+            <option value="portrait">縦（ショート動画）</option>
+          </select>
+        </label>
         <label>
           回（対戦カードの上）
           <CommitInput value={news.round} onCommit={(value) => vm.updateNews({ round: value })} />
@@ -134,6 +166,24 @@ export const ScenarioEditor = (props: ScenarioEditorProps) => {
                 onCommit={(script) => vm.updateScene(s.id, { script })}
               />
             </label>
+            {vm.isPortrait && (
+              <div className={styles.row}>
+                <label className={styles.wide}>
+                  画面に出す説明
+                  <CommitInput
+                    value={s.news.caption ?? ""}
+                    onCommit={(caption) => vm.updateScene(s.id, { caption })}
+                  />
+                </label>
+                {s.hasClips && (
+                  <FocusInput
+                    label="映す位置（左右）"
+                    value={s.focus}
+                    onChange={(focus) => vm.setSceneFocus(s.id, focus)}
+                  />
+                )}
+              </div>
+            )}
             <div className={styles.row}>
               <label>
                 名前の札

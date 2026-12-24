@@ -1,6 +1,7 @@
 import { Player } from "@remotion/player";
 import { useMemo } from "react";
 import type { Project } from "../../../core/schema";
+import { isPortrait } from "../../../core/shorts";
 import type { Position } from "../../../core/timeline";
 import { Highlight } from "../../../video/Highlight";
 import type { HighlightProps } from "../../../video/props";
@@ -42,7 +43,7 @@ export const PreviewPlayer = ({ slug, project, sceneId, onPosition, onUndo, onRe
       compositionHeight={project.output.height}
       controls
       acknowledgeRemotionLicense
-      style={{ width: "100%" }}
+      style={isPortrait(project) ? { height: "75vh", margin: "0 auto" } : { width: "100%" }}
     />
   );
 };
